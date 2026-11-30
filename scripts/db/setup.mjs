@@ -211,12 +211,23 @@ async function importCorpus() {
   }
 }
 
+// Données d'exemple idempotentes (exécutées après l'import du corpus)
+async function seeds() {
+  const dir = path.join(ROOT_DIR, 'supabase/seed');
+  if (!fs.existsSync(dir)) return;
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.sql')).sort()) {
+    await client.query(fs.readFileSync(path.join(dir, f), 'utf8'));
+    log('seed', f);
+  }
+}
+
 try {
   await client.connect();
   await migrate();
   if (!args.has('--migrate-only')) {
     await syncAdmins();
     await importCorpus();
+    if (process.env.SKIP_SEED !== '1') await seeds();
     await client.query('analyze');
   }
   log('base prête.');
