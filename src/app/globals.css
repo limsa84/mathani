@@ -1,26 +1,202 @@
 @import "tailwindcss";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/inter";
+@import "@fontsource/amiri-quran/400.css";
+@import "@fontsource/amiri/400.css";
+@import "@fontsource/amiri/700.css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Palette — mode clair : ivoire, anthracite, cuivre, or discret */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f8f4ea;
+  --surface: #fffdf7;
+  --surface-2: #f2ecdf;
+  --ink: #201c17;
+  --ink-soft: #3d362e;
+  --muted: #6e6457;
+  --line: #e4dccb;
+  --copper: #a35b2a;
+  --gold: #a8842f;
+  --accent: #7b4a24;
+  --focus: #b8862f;
+  --danger: #a3332a;
+  --ok: #3f7a4f;
+}
+/* Mode sombre : bleu nuit, anthracite, or doux */
+.dark {
+  --bg: #0c1222;
+  --surface: #121a2e;
+  --surface-2: #18223a;
+  --ink: #ede6d6;
+  --ink-soft: #d3ccbd;
+  --muted: #98a1b3;
+  --line: #263150;
+  --copper: #d58c55;
+  --gold: #d6b468;
+  --accent: #e2c47f;
+  --focus: #d6b468;
+  --danger: #e07a6f;
+  --ok: #7cc08f;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-copper: var(--copper);
+  --color-gold: var(--gold);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-quran: "Amiri Quran", "Amiri", "Scheherazade New", serif;
+  --font-arabic: "Amiri", "Noto Naskh Arabic", serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
 }
-
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-feature-settings: "ss01", "cv11";
+}
+
+/* Texte coranique : lisibilité avant tout */
+.quran {
+  font-family: var(--font-quran);
+  direction: rtl;
+  unicode-bidi: isolate;
+  line-height: 2.35;
+  font-size: 1.9rem;
+  font-feature-settings: "calt", "liga", "kern";
+  text-rendering: optimizeLegibility;
+}
+.arabic {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  unicode-bidi: isolate;
+  line-height: 1.9;
+}
+.display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.01em;
+}
+
+.word {
+  border-radius: 0.35rem;
+  padding: 0 0.12em;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  text-decoration: none;
+}
+.word:hover, .word:focus-visible {
+  background: color-mix(in oklab, var(--gold) 22%, transparent);
+  outline: none;
+}
+.word[data-hl="1"] {
+  color: var(--copper);
+  background: color-mix(in oklab, var(--copper) 12%, transparent);
+}
+.word[data-hl="2"] {
+  color: var(--gold);
+  background: color-mix(in oklab, var(--gold) 14%, transparent);
+}
+.ayah-mark {
+  font-family: var(--font-quran);
+  color: var(--gold);
+  font-size: 0.8em;
+  margin-inline: 0.2em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+  background: var(--surface);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.55rem 1.1rem;
+  font-weight: 500;
+  font-size: 0.92rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  transition: border-color 0.15s, background-color 0.15s, transform 0.15s;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--gold); }
+.btn-primary {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.btn-primary:hover { background: var(--accent); border-color: var(--accent); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-danger { color: var(--danger); }
+
+.input, .select, .textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+.textarea { min-height: 7rem; line-height: 1.55; }
+.label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 0.3rem; }
+.help { font-size: 0.78rem; color: var(--muted); margin-top: 0.25rem; }
+
+.prose-mathani { line-height: 1.75; color: var(--ink-soft); }
+.prose-mathani p { margin: 0.8em 0; }
+.prose-mathani h2 { font-family: var(--font-display); font-size: 1.5rem; color: var(--ink); margin: 1.6em 0 0.5em; }
+.prose-mathani h3 { font-family: var(--font-display); font-size: 1.2rem; color: var(--ink); margin: 1.3em 0 0.4em; }
+.prose-mathani ul { list-style: disc; padding-inline-start: 1.3rem; }
+.prose-mathani ol { list-style: decimal; padding-inline-start: 1.3rem; }
+.prose-mathani blockquote { border-inline-start: 3px solid var(--gold); padding-inline-start: 1rem; color: var(--muted); }
+.prose-mathani a { color: var(--copper); text-decoration: underline; text-underline-offset: 3px; }
+.prose-mathani code { background: var(--surface-2); padding: 0.1em 0.35em; border-radius: 0.3em; }
+
+.grain {
+  background-image:
+    radial-gradient(circle at 20% 10%, color-mix(in oklab, var(--gold) 14%, transparent), transparent 45%),
+    radial-gradient(circle at 85% 30%, color-mix(in oklab, var(--copper) 10%, transparent), transparent 40%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.6s ease both; }
+@media (max-width: 640px) {
+  .quran { font-size: 1.55rem; line-height: 2.2; }
 }

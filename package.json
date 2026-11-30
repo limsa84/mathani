@@ -14,9 +14,6 @@
     "corpus:check": "node scripts/corpus/check.mjs"
   },
   "dependencies": {
-    "next": "16.4.6",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
     "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource/amiri": "^5.3.0",
@@ -25,20 +22,24 @@
     "@supabase/supabase-js": "^2.120.0",
     "d3": "^7.9.2",
     "echarts": "^6.1.0",
+    "next": "16.4.6",
     "pg": "^8.23.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/d3": "^7.4.3",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
-    "typescript": "^5",
-    "@types/d3": "^7.4.3",
-    "@types/pg": "^8.23.1"
+    "typescript": "^5"
   },
   "engines": {
     "node": ">=20.9"
