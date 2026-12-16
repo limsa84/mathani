@@ -14,8 +14,10 @@ export async function editorDb() {
 }
 
 export function flash(path: string, msg: string, tone: "ok" | "erreur" = "ok"): never {
-  const sep = path.includes("?") ? "&" : "?";
-  redirect(`${path}${sep}${tone}=${encodeURIComponent(msg)}`);
+  // Le paramètre doit précéder l'ancre (#…) pour être lu côté serveur.
+  const [base, hash] = path.split("#");
+  const sep = base.includes("?") ? "&" : "?";
+  redirect(`${base}${sep}${tone}=${encodeURIComponent(msg)}${hash ? `#${hash}` : ""}`);
 }
 
 // Invalide le cache public des contenus éditoriaux après une modification

@@ -39,7 +39,7 @@ export function MorphologyTable({ occurrences, morph, roots, words }: { occurren
               <ul className="mt-2 space-y-1 text-sm">
                 {segs.map((m) => (
                   <li key={m.segment} className="flex items-baseline justify-between gap-3">
-                    <span className="text-muted">{m.kind === "STEM" ? "radical" : m.kind === "PREFIX" ? "préfixe" : "suffixe"} — {featureText(m)}</span>
+                    <span className="text-muted">{m.kind === "STEM" ? "mot" : m.kind === "PREFIX" ? "préfixe" : "suffixe"} — {featureText(m)}</span>
                     <span className="arabic text-lg">{m.form_ar}</span>
                   </li>
                 ))}
@@ -47,9 +47,10 @@ export function MorphologyTable({ occurrences, morph, roots, words }: { occurren
             )}
             {o.qac_match === "partial" && <p className="mt-2 text-xs text-copper">Ce mot partage une même unité d’annotation QAC avec le mot voisin (graphie Tanzil 1.1).</p>}
             <div className="mt-3 flex flex-wrap gap-2 text-sm">
-              {word && <Link href={`/mot/${word.id}`} prefetch={false} className="chip hover:!text-ink">lemme <span className="arabic text-base text-ink">{word.lemma_ar}</span> · {word.occurrence_count}</Link>}
-              {root && <Link href={`/racine/${root.id}`} prefetch={false} className="chip hover:!text-ink">racine <span className="arabic text-base text-copper">{root.root_ar}</span> · {root.occurrence_count}</Link>}
+              {word && <Link href={`/mot/${word.id}`} prefetch={false} className="chip hover:!text-ink" title="Forme de base (dictionnaire) et nombre d’apparitions dans le Coran">forme de base <span className="arabic text-base text-ink">{word.lemma_ar}</span> · {word.occurrence_count} fois</Link>}
+              {root && <Link href={`/racine/${root.id}`} prefetch={false} className="chip hover:!text-ink" title="Racine de trois lettres et nombre de mots du Coran qui en dérivent">racine <span className="arabic text-base text-copper">{root.root_ar}</span> · {root.occurrence_count} fois</Link>}
             </div>
+            {word?.definition_fr && <p className="mt-2 text-sm text-ink-soft">{word.definition_fr}</p>}
           </div>
         );
       })}

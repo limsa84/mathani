@@ -8,10 +8,12 @@
     "build:app": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "db:setup": "node scripts/db/setup.mjs",
     "db:migrate": "node scripts/db/setup.mjs --migrate-only",
-    "corpus:check": "node scripts/corpus/check.mjs"
+    "corpus:check": "node scripts/corpus/check.mjs",
+    "test": "node --experimental-strip-types --no-warnings --test \"tests/unit/**/*.test.ts\"",
+    "test:e2e": "node --test \"tests/e2e/**/*.test.mjs\""
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.0",

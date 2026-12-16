@@ -63,14 +63,14 @@ export default async function VersePage({ params }: PageProps<"/sourate/[id]/[ay
           </div>
         ) : (
           <p className="mt-6 border-t border-line pt-4 text-center text-xs text-muted">
-            Aucune traduction française n’est encore intégrée : les traductions disponibles sous licence libre sont en cours d’examen (voir <Link className="underline" href="/methode#traductions">Méthode</Link>).
+            Pas de traduction française rattachée à ce verset. La traduction de Kazimirski (domaine public), qui suit sa propre numérotation, est consultable <Link className="underline" href={`/sourate/${verse.surah_id}#traduction-kazimirski-1869`}>au niveau de la sourate</Link> (voir <Link className="underline" href="/methode#traductions">Méthode</Link>).
           </p>
         )}
       </header>
 
       <section className="mt-8">
         <h2 className="display text-xl font-semibold">Analyse mot à mot</h2>
-        <p className="mt-1 text-sm text-muted">Morphologie : Quranic Arabic Corpus v0.4. Cliquez un mot pour sa fiche d’occurrence, une racine ou un lemme pour toutes leurs occurrences.</p>
+        <p className="mt-1 text-sm text-muted">Chaque mot du verset avec sa forme de base et sa racine. Cliquez sur le mot arabe pour l’étudier dans ce verset, ou sur sa forme de base ou sa racine pour voir tous les versets où elles apparaissent. (Analyse : Quranic Arabic Corpus v0.4.)</p>
         <MorphologyTable occurrences={occurrences} morph={morph} roots={roots} words={words} />
       </section>
 

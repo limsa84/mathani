@@ -110,6 +110,7 @@ export type Imam = { id: number; name_ar: string; name_fr: string; title_ar: str
 export type Source = { id: number; title: string; title_ar: string | null; author: string | null; author_ar: string | null; editor: string | null; edition: string | null; year: string | null; url: string | null; description: string | null; status: ContentStatus };
 export type NarrationSummary = {
   id: number;
+  external_ref: string | null;
   title: string | null;
   text_ar: string;
   text_fr: string | null;
@@ -129,11 +130,11 @@ export type Narration = NarrationSummary & {
   researcher_interpretation: string | null;
   authenticity_assessment: string | null;
   variants: { id: number; text_ar: string; text_fr: string | null; volume: string | null; page: string | null; notes: string | null; source: Pick<Source, "id" | "title"> | null }[];
-  chain: { position: number; link_note: string | null; narrator: { id: number; name_ar: string; name_fr: string | null } }[];
+  chain: { position: number; link_note: string | null; narrator: { id: number; name_ar: string; name_fr: string | null; reliability_label: string | null } }[];
   verseLinks: { id: number; layer: Layer | null; note: string | null; verse: { id: number; surah_id: number; ayah: number; text_uthmani: string; basmala_prefix: boolean }; occurrence: { id: number; text: string } | null; word: { id: number; lemma_ar: string } | null }[];
 };
 
-const NARR_SUMMARY = "id,title,text_ar,text_fr,imam_id,layers,verification_status,status,volume,page,number,source:sources(id,title,author)";
+const NARR_SUMMARY = "id,title,text_ar,text_fr,imam_id,layers,verification_status,status,volume,page,number,external_ref,source:sources(id,title,author)";
 
 export async function getImams(c: SupabaseClient | null = pub()): Promise<Imam[]> {
   if (!c) return [];
@@ -141,14 +142,19 @@ export async function getImams(c: SupabaseClient | null = pub()): Promise<Imam[]
   return (data ?? []) as Imam[];
 }
 
-export async function getPublishedNarrations(opts: { imam?: number; layer?: string } = {}) {
+export const NARRATIONS_PAGE_SIZE = 40;
+
+export async function getPublishedNarrations(opts: { imam?: number; layer?: string; page?: number } = {}) {
   const c = pub();
-  if (!c) return [];
-  let q = c.from("narrations").select(NARR_SUMMARY).eq("status", "publie").order("id", { ascending: false }).limit(200);
+  if (!c) return { items: [] as NarrationSummary[], total: 0 };
+  const page = Math.max(1, opts.page ?? 1);
+  const from = (page - 1) * NARRATIONS_PAGE_SIZE;
+  let q = c.from("narrations").select(NARR_SUMMARY, { count: "exact" }).eq("status", "publie")
+    .order("id", { ascending: false }).range(from, from + NARRATIONS_PAGE_SIZE - 1);
   if (opts.imam) q = q.eq("imam_id", opts.imam);
   if (opts.layer) q = q.contains("layers", [opts.layer]);
-  const { data } = await q;
-  return (data ?? []) as unknown as NarrationSummary[];
+  const { data, count } = await q;
+  return { items: (data ?? []) as unknown as NarrationSummary[], total: count ?? 0 };
 }
 
 export async function getNarration(id: number, c: SupabaseClient | null = pub()): Promise<Narration | null> {
@@ -158,7 +164,7 @@ export async function getNarration(id: number, c: SupabaseClient | null = pub())
   const n = data as unknown as Narration;
   const [{ data: variants }, { data: chain }, { data: links }] = await Promise.all([
     c.from("narration_variants").select("id,text_ar,text_fr,volume,page,notes,source:sources(id,title)").eq("narration_id", id).order("id"),
-    c.from("chains_of_transmission").select("position,link_note,narrator:narrators(id,name_ar,name_fr)").eq("narration_id", id).order("position"),
+    c.from("chains_of_transmission").select("position,link_note,narrator:narrators(id,name_ar,name_fr,reliability_label)").eq("narration_id", id).order("position"),
     c.from("verse_narrations").select(`id,layer,note,verse:verses(${VERSE_EMBED}),occurrence:occurrences(id,text),word:words(id,lemma_ar)`).eq("narration_id", id).order("verse_id"),
   ]);
   n.variants = (variants ?? []) as unknown as Narration["variants"];
@@ -170,7 +176,8 @@ export async function getNarration(id: number, c: SupabaseClient | null = pub())
 export async function narrationsForVerse(verseId: number) {
   const c = pub();
   if (!c) return [];
-  const { data } = await c.from("verse_narrations").select(`id,layer,note,occurrence_id,narration:narrations(${NARR_SUMMARY})`).eq("verse_id", verseId);
+  const { data } = await c.from("verse_narrations").select(`id,layer,note,occurrence_id,narration:narrations!inner(${NARR_SUMMARY})`)
+    .eq("verse_id", verseId).eq("narration.status", "publie").limit(300);
   return ((data ?? []) as unknown as { id: number; layer: Layer | null; note: string | null; occurrence_id: number | null; narration: NarrationSummary | null }[])
     .filter((r) => r.narration && r.narration.status === "publie");
 }

@@ -37,7 +37,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/explorer/
         </Section>
       )}
       {r && r.words.length > 0 && (
-        <Section title="Mots (lemmes)">
+        <Section title="Mots">
           <ul className="flex flex-wrap gap-2">{r.words.map((w) => <li key={w.id}><Link className="card inline-flex items-baseline gap-3 px-3 py-2 hover:border-gold" href={`/mot/${w.id}`}><span className="arabic text-xl">{w.lemma_ar}</span><span className="text-xs text-muted">{POS_LABELS[w.pos ?? ""] ?? w.pos} · {w.occurrence_count}</span></Link></li>)}</ul>
         </Section>
       )}

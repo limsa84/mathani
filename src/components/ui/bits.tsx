@@ -53,8 +53,10 @@ export function StatusBadge({ status }: { status: ContentStatus }) {
   return <span className={`chip ${tone}`}>{STATUS_LABELS[status]}</span>;
 }
 
-export function VerificationBadge({ status }: { status: VerificationStatus }) {
+export function VerificationBadge({ status, computed = false }: { status: VerificationStatus; computed?: boolean }) {
   const tone = status === "verifiee" || status === "publiee" ? "text-ok border-ok/40" : "text-copper border-copper/40";
+  // Import automatique : la vérification est un calcul sur les jugements des narrateurs, pas une relecture humaine.
+  if (computed && status === "verifiee") return <span className={`chip ${tone}`}>Chaîne jugée fiable (calcul)</span>;
   return <span className={`chip ${tone}`}>Vérification : {VERIFICATION_LABELS[status]}</span>;
 }
 

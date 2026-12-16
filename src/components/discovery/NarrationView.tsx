@@ -16,7 +16,7 @@ export function NarrationView({ n, imam, preview = false }: { n: Narration; imam
         <div className="flex flex-wrap gap-2">
           {imam && <span className="chip">Attribuée à : {imam.name_fr} <span className="arabic">({imam.title_ar})</span></span>}
           {n.layers.map((l) => <span key={l} className="chip">{LAYER_LABELS[l].fr} · <span className="arabic">{LAYER_LABELS[l].ar}</span></span>)}
-          <VerificationBadge status={n.verification_status} />
+          <VerificationBadge status={n.verification_status} computed={!!n.external_ref} />
         </div>
         {n.title && <h1 className="display mt-4 text-3xl font-semibold">{n.title}</h1>}
       </header>
@@ -36,13 +36,13 @@ export function NarrationView({ n, imam, preview = false }: { n: Narration; imam
         <div className="card p-5">
           <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-copper">Source originale</h2>
           <p className="mt-2 text-sm">{ref || "Non renseignée"}</p>
-          {n.authenticity_assessment && <><h3 className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-muted">Évaluation documentée</h3><Markdown text={n.authenticity_assessment} className="text-sm" /></>}
+          {n.authenticity_assessment && <><h3 className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-muted">Évaluation de l’authenticité</h3><Markdown text={n.authenticity_assessment} className="text-sm" /></>}
         </div>
         <div className="card p-5">
           <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-copper">Chaîne de transmission</h2>
           {n.chain.length ? (
             <ol className="mt-2 space-y-1" dir="rtl">
-              {n.chain.map((c) => <li key={c.position} className="arabic text-lg">{c.narrator.name_ar}{c.link_note ? <span className="text-sm text-muted"> — {c.link_note}</span> : null}</li>)}
+              {n.chain.map((c) => <li key={c.position} className="arabic text-lg">{c.narrator.name_ar}{c.narrator.reliability_label ? <span className="text-sm text-muted"> ({c.narrator.reliability_label})</span> : null}{c.link_note ? <span className="text-sm text-muted"> — {c.link_note}</span> : null}</li>)}
             </ol>
           ) : n.chain_text ? <p className="arabic mt-2 text-lg leading-loose">{n.chain_text}</p> : <p className="mt-2 text-sm text-muted">Non renseignée.</p>}
         </div>
@@ -80,7 +80,7 @@ export function NarrationView({ n, imam, preview = false }: { n: Narration; imam
                   <Link className="chip hover:!text-ink" href={`/sourate/${l.verse.surah_id}/${l.verse.ayah}`}>{l.verse.surah_id}:{l.verse.ayah}</Link>
                   {l.layer && <span className="chip">{LAYER_LABELS[l.layer].fr}</span>}
                   {l.occurrence && <Link className="chip hover:!text-ink" href={`/occurrence/${l.occurrence.id}`}>mot : <span className="arabic">{l.occurrence.text}</span></Link>}
-                  {l.word && <Link className="chip hover:!text-ink" href={`/mot/${l.word.id}`}>lemme : <span className="arabic">{l.word.lemma_ar}</span></Link>}
+                  {l.word && <Link className="chip hover:!text-ink" href={`/mot/${l.word.id}`}>mot : <span className="arabic">{l.word.lemma_ar}</span></Link>}
                 </div>
                 <VerseText verse={l.verse} className="!text-2xl" />
                 {l.note && <p className="text-sm text-muted">{l.note}</p>}

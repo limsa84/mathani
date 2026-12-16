@@ -125,7 +125,7 @@ export default async function Home() {
             <dl className="mt-6 grid grid-cols-2 gap-4 text-center sm:grid-cols-5">
               {[
                 [stats.surahs, "sourates"], [stats.verses, "versets"], [stats.occurrences, "mots (occurrences)"],
-                [stats.roots, "racines"], [stats.words, "lemmes"],
+                [stats.roots, "racines"], [stats.words, "mots différents"],
               ].map(([v, l]) => (
                 <div key={String(l)}>
                   <dt className="sr-only">{l}</dt>

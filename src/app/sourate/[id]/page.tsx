@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getSurah, getSurahText } from "@/lib/data/corpus";
+import { getSurah, getSurahEditionTranslations, getSurahText } from "@/lib/data/corpus";
 import { VerseWords } from "@/components/quran/VerseWords";
 import { BASMALA } from "@/lib/quran";
 
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: PageProps<"/sourate/[id]">): 
 export default async function SurahPage({ params }: PageProps<"/sourate/[id]">) {
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id < 1 || id > 114) notFound();
-  const [surah, text] = await Promise.all([getSurah(id), getSurahText(id)]);
+  const [surah, text, editions] = await Promise.all([getSurah(id), getSurahText(id), getSurahEditionTranslations(id)]);
   if (!surah) notFound();
   const byVerse = new Map<number, typeof text.occurrences>();
   for (const o of text.occurrences) {
@@ -51,6 +51,30 @@ export default async function SurahPage({ params }: PageProps<"/sourate/[id]">) 
             </li>
           ))}
         </ol>
+        {editions.map((t) => (
+          <details key={t.resource.code} id={`traduction-${t.resource.code}`} className="card mt-10 p-5">
+            <summary className="cursor-pointer font-semibold text-ink">
+              Traduction française — {t.resource.name}{t.resource.translator ? ` (${t.resource.translator})` : ""}
+              <span className="ml-2 text-xs font-normal text-muted">{t.passages.length} versets</span>
+            </summary>
+            <p className="mt-3 rounded border border-line bg-surface-2 p-3 text-xs text-muted">
+              Numérotation propre à cette édition : elle ne correspond pas toujours à celle du texte arabe ci-dessus
+              (comput koufi, Tanzil). Les versets ne sont donc pas rattachés un à un au texte de référence.
+              {t.resource.notes ? <> {t.resource.notes}</> : null}
+            </p>
+            <ol className="mt-4 grid gap-2 text-[0.95rem] leading-relaxed">
+              {t.passages.map((p) => (
+                <li key={p.number} className="flex gap-3">
+                  <span className="w-8 shrink-0 text-right text-xs tabular-nums text-muted">{p.number}</span>
+                  <span>{p.text}</span>
+                </li>
+              ))}
+            </ol>
+            {t.resource.source_url && (
+              <p className="mt-4 text-xs text-muted">Source : <a className="underline" href={t.resource.source_url} target="_blank" rel="noopener">{t.resource.source_url.replace(/^https?:\/\//, "")}</a> — œuvre du domaine public.</p>
+            )}
+          </details>
+        ))}
         <nav className="mt-10 flex justify-between text-sm" aria-label="Sourates voisines">
           {id > 1 ? <Link className="btn" href={`/sourate/${id - 1}`}>← Sourate {id - 1}</Link> : <span />}
           {id < 114 ? <Link className="btn" href={`/sourate/${id + 1}`}>Sourate {id + 1} →</Link> : <span />}

@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 5 * * *" # contrôle quotidien de la production
+  workflow_dispatch:
+
+jobs:
+  verifications:
+    name: Typage, lint, tests unitaires, build
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run corpus:check
+      - run: npm run build:app
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://sahsyevgyqwthsoakysw.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_egZplTY7UKPEIBkrVfXR7Q_s1qdZU41
+
+  production:
+    name: Tests de bout en bout (production)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run test:e2e
+        env:
+          BASE_URL: https://mathani-delta.vercel.app
+          NEXT_PUBLIC_SUPABASE_URL: https://sahsyevgyqwthsoakysw.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_egZplTY7UKPEIBkrVfXR7Q_s1qdZU41

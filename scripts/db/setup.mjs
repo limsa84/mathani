@@ -2,12 +2,17 @@
 // Mise en place de la base Mathani :
 //  1. applique les migrations SQL en attente (supabase/migrations, ordre alphabétique) ;
 //  2. synchronise la liste des administrateurs (ADMIN_EMAILS) ;
-//  3. importe le corpus de référence s'il est absent (ou si CORPUS_REIMPORT=1 sur base vide).
+//  3. importe le corpus de référence s'il est absent (ou si CORPUS_REIMPORT=1 sur base vide) ;
+//  4. importe les traductions de data/sources/translations (si nouvelles ou modifiées) ;
+//  5. exécute les données d'exemple idempotentes (supabase/seed).
 // Exécuté automatiquement avant `next build` (Vercel) ; sans DATABASE_URL, il ne fait rien.
 import fs from 'node:fs';
 import path from 'node:path';
 import pg from 'pg';
 import { buildCorpus, ROOT_DIR, normalizeArabic, bw2ar } from '../corpus/parse.mjs';
+import { importTranslations } from './translations.mjs';
+import { importNarrations } from './narrations.mjs';
+import { importDefinitions } from './definitions.mjs';
 
 const args = new Set(process.argv.slice(2));
 const url = process.env.DATABASE_URL || process.env.POSTGRES_URL_NON_POOLING || process.env.POSTGRES_URL;
@@ -227,6 +232,9 @@ try {
   if (!args.has('--migrate-only')) {
     await syncAdmins();
     await importCorpus();
+    await importTranslations(client, ROOT_DIR, log);
+    await importNarrations(client, ROOT_DIR, log);
+    await importDefinitions(client, ROOT_DIR, log);
     if (process.env.SKIP_SEED !== '1') await seeds();
     await client.query('analyze');
   }

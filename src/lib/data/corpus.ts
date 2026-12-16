@@ -118,6 +118,31 @@ export async function getSurahText(id: number) {
   return { verses: vs, occurrences };
 }
 
+export type EditionTranslation = {
+  resource: { code: string; name: string; language: string; translator: string | null; notes: string | null; source_url: string | null };
+  passages: { number: number; text: string }[];
+};
+
+// Traductions conservées avec la numérotation de leur édition (non alignées verset par verset)
+export async function getSurahEditionTranslations(id: number): Promise<EditionTranslation[]> {
+  const c = db();
+  if (!c) return [];
+  const { data, error } = await c
+    .from("translation_passages")
+    .select("number, text, resource:translation_resources(code,name,language,translator,notes,source:data_sources(url))")
+    .eq("surah_id", id)
+    .order("resource_id")
+    .order("number");
+  if (error) return []; // table absente avant migration : on n'affiche rien
+  const byCode = new Map<string, EditionTranslation>();
+  for (const row of (data ?? []) as unknown as { number: number; text: string; resource: { code: string; name: string; language: string; translator: string | null; notes: string | null; source: { url: string } | null } }[]) {
+    const r = row.resource;
+    if (!byCode.has(r.code)) byCode.set(r.code, { resource: { code: r.code, name: r.name, language: r.language, translator: r.translator, notes: r.notes, source_url: r.source?.url ?? null }, passages: [] });
+    byCode.get(r.code)!.passages.push({ number: row.number, text: row.text });
+  }
+  return [...byCode.values()];
+}
+
 export async function getVerseByRef(surah: number, ayah: number) {
   const c = db();
   if (!c) return null;
@@ -379,4 +404,14 @@ export async function getFormOccurrences(formId: number, page: number, pageSize 
     c.from("occurrences").select(`${OCC_COLS}, verse:verses(id,surah_id,ayah,text_uthmani)`, { count: "exact" }).eq("word_form_id", formId).order("id").range(from, from + pageSize - 1),
   ]);
   return { form: form as { id: number; form_search: string; occurrence_count: number } | null, rows: (data ?? []) as unknown as OccurrenceRow[], total: count ?? 0 };
+}
+
+export type RootDefinition = { source: string; headword: string | null; volume: number | null; page: string | null; text_ar: string };
+
+// Article lexicographique (مقاييس اللغة) rattaché à la racine, s'il existe.
+export async function getRootDefinition(rootId: number): Promise<RootDefinition | null> {
+  const c = db();
+  if (!c) return null;
+  const { data } = await c.from("root_definitions").select("source,headword,volume,page,text_ar").eq("root_id", rootId).eq("source", "maqayis").maybeSingle();
+  return (data as RootDefinition | null) ?? null;
 }

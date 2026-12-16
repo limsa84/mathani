@@ -48,12 +48,14 @@ export default async function MethodPage() {
       </Section>
       <Section title="Traductions" id="traductions">
         <div className="prose-mathani max-w-3xl">
-          <p>Aucune traduction française n’est intégrée dans cette première version. Les traductions courantes (Hamidullah, Masson, Blachère…) sont protégées par le droit d’auteur et les dépôts qui les diffusent n’en accordent pas la réutilisation. La structure de données est prête : une traduction pourra être importée dès qu’une source au statut juridique clair sera retenue (par exemple une traduction du domaine public, ou une traduction propre au projet saisie dans l’administration).</p>
+          <p>Les traductions courantes (Hamidullah, Masson, Blachère…) sont protégées par le droit d’auteur et ne sont pas intégrées.</p>
+          <p>La traduction d’Albin de Kazimirski (1840, édition Charpentier 1869) appartient au domaine public. Elle est reprise verbatim de la transcription de Wikisource et affichée sur chaque page de sourate. Kazimirski ne suit pas la numérotation koufie du texte de référence : en sourate 1, son premier verset correspond au verset 1:2 ; en sourate 55, son verset 13 correspond au verset 55:14. Ses versets sont donc présentés avec <strong>la numérotation de son édition</strong>, sans rattachement verset par verset au texte arabe. Ce rattachement exigerait une vérification humaine, verset par verset.</p>
+          <p>Kazimirski est un traducteur orientaliste du XIX<sup>e</sup> siècle : sa traduction reflète les choix et le vocabulaire de son époque. Elle est donnée comme repère de lecture, et non comme interprétation de référence.</p>
         </div>
       </Section>
       <Section title="Non importé en V1">
         <ul className="prose-mathani max-w-3xl">
-          <li>Treebank syntaxique du Quranic Arabic Corpus (relations de dépendance) : la table est prévue, l’import est à faire.</li>
+          <li>Treebank syntaxique : le Quranic Arabic Corpus ne publie pas ses données syntaxiques en téléchargement. La version complète diffusée par un tiers (NoorBayan, « Quranic Treebank ») est déclarée sous licence MIT alors qu’elle dérive de données sous GPL, et le sens de certaines colonnes n’est pas documenté. Elle n’est donc pas importée tant que sa licence et sa structure ne sont pas clarifiées.</li>
           <li>Variantes de lecture (qirāʾāt) : non documentées dans les sources importées.</li>
           <li>Tafsirs de l’API Quran.com : l’accès requiert une clé et des conditions d’utilisation propres ; non intégrés.</li>
         </ul>

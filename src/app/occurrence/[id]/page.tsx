@@ -57,12 +57,12 @@ export default async function OccurrencePage({ params }: PageProps<"/occurrence/
           <h1 className="quran mt-2 !text-6xl !leading-[1.6]">{occ.text}</h1>
           <p className="text-sm text-muted">Sourate {verse.surah_id}, verset {verse.ayah}, mot {occ.position} sur {verse.word_count}</p>
           <div className="mt-4 flex flex-wrap justify-center gap-2 text-sm">
-            {word && <Link className="chip hover:!text-ink" href={`/mot/${word.id}`}>lemme <span className="arabic text-base text-ink">{word.lemma_ar}</span></Link>}
+            {word && <Link className="chip hover:!text-ink" href={`/mot/${word.id}`}>forme de base <span className="arabic text-base text-ink">{word.lemma_ar}</span></Link>}
             {root && <Link className="chip hover:!text-ink" href={`/racine/${root.id}`}>racine <span className="arabic text-base text-copper">{root.root_ar}</span></Link>}
           </div>
         </div>
         <div className="grid content-start gap-3">
-          {word && <NavPair label={`Occurrences du lemme ${word.lemma_ar}`} prev={nav.wordPrev} next={nav.wordNext} rank={nav.wordRank} total={word.occurrence_count} />}
+          {word && <NavPair label={`Autres passages du mot ${word.lemma_ar}`} prev={nav.wordPrev} next={nav.wordNext} rank={nav.wordRank} total={word.occurrence_count} />}
           {root && <NavPair label={`Occurrences de la racine ${root.root_ar}`} prev={nav.rootPrev} next={nav.rootNext} rank={nav.rootRank} total={root.occurrence_count} />}
           <div className="card p-4 text-sm text-muted">
             Position dans le Coran : mot {occ.id.toLocaleString("fr-FR")} sur 77 433 · position dans le verset : {occ.position}/{verse.word_count}
